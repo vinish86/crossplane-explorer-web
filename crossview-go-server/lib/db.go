@@ -1,68 +1,17 @@
 package lib
 
-import (
-	"fmt"
-	"time"
-
-	"gorm.io/driver/postgres"
-	"gorm.io/gorm"
-)
-
+// Database is a placeholder struct for compatibility
+// No actual database is used in desktop mode
 type Database struct {
-	*gorm.DB
 }
 
+// NewDatabase creates a no-op database for desktop mode
 func NewDatabase(env Env, logger Logger) Database {
-	username := env.DBUsername
-	password := env.DBPassword
-	host := env.DBHost
-	port := env.DBPort
-	dbname := env.DBName
-
-	dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=UTC", host, username, password, dbname, port)
-
-	var db *gorm.DB
-	var err error
-	maxRetries := 5
-	for i := 0; i < maxRetries; i++ {
-		db, err = gorm.Open(postgres.Open(dsn), &gorm.Config{
-			Logger: logger.GetGormLogger(),
-		})
-		if err == nil {
-			break
-		}
-		if i < maxRetries-1 {
-			logger.Infof("Database connection attempt %d/%d failed, retrying in 2 seconds...", i+1, maxRetries)
-			time.Sleep(2 * time.Second)
-		}
-	}
-
-	if err != nil {
-		logger.Info("DSN: ", dsn)
-		logger.Panic(err)
-	}
-
-	sqlDB, err := db.DB()
-	if err != nil {
-		logger.Panic(err)
-	}
-
-	sqlDB.SetMaxIdleConns(10)
-	sqlDB.SetMaxOpenConns(100)
-	sqlDB.SetConnMaxLifetime(time.Hour)
-	sqlDB.SetConnMaxIdleTime(10 * time.Minute)
-
-	logger.Info("Database connection established")
-
-	return Database{
-		DB: db,
-	}
+	logger.Info("Running in desktop mode - no database required")
+	return Database{}
 }
 
+// Close is a no-op for desktop mode
 func (d Database) Close() error {
-	sqlDB, err := d.DB.DB()
-	if err != nil {
-		return err
-	}
-	return sqlDB.Close()
+	return nil
 }

@@ -1,5 +1,5 @@
 import { HStack, Button } from '@chakra-ui/react';
-import { FiActivity } from 'react-icons/fi';
+import { FiActivity, FiFileText } from 'react-icons/fi';
 
 export const ResourceTabs = ({ 
   activeTab, 
@@ -8,7 +8,8 @@ export const ResourceTabs = ({
   resource, 
   hasStatus, 
   hasRelations, 
-  isNamespaced 
+  isNamespaced,
+  showLogs // New prop for Functions and Providers
 }) => {
   return (
     <HStack spacing={0} borderBottom="1px solid" borderColor="gray.200" _dark={{ borderColor: 'gray.700' }} mb={4}>
@@ -98,6 +99,25 @@ export const ResourceTabs = ({
           leftIcon={<FiActivity />}
         >
           Events
+        </Button>
+      )}
+      {showLogs && (
+        <Button
+          variant="ghost"
+          size="sm"
+          borderRadius="none"
+          borderBottom="2px solid"
+          borderBottomColor={activeTab === 'logs' ? 'blue.500' : 'transparent'}
+          color={activeTab === 'logs' ? 'blue.600' : 'gray.600'}
+          _dark={{
+            color: activeTab === 'logs' ? 'blue.400' : 'gray.400',
+            borderBottomColor: activeTab === 'logs' ? 'blue.400' : 'transparent',
+          }}
+          onClick={() => setActiveTab('logs')}
+          _hover={{ bg: 'gray.100', _dark: { bg: 'gray.700' } }}
+          leftIcon={<FiFileText />}
+        >
+          Logs
         </Button>
       )}
     </HStack>

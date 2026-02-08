@@ -2,7 +2,6 @@ package routes
 
 import (
 	"crossview-go-server/api/controllers/kubernetes"
-	"crossview-go-server/api/middlewares"
 	"crossview-go-server/lib"
 )
 
@@ -11,7 +10,6 @@ type KubernetesRoutes struct{
 	handler lib.RequestHandler
 	controller kubernetes.KubernetesController
 	watchController *kubernetes.WatchController
-	authMiddleware middlewares.SessionAuthMiddleware
 }
 
 func NewKubernetesRoutes(
@@ -19,39 +17,38 @@ func NewKubernetesRoutes(
 	handler lib.RequestHandler,
 	controller kubernetes.KubernetesController,
 	watchController *kubernetes.WatchController,
-	authMiddleware middlewares.SessionAuthMiddleware,
 ) KubernetesRoutes{
 	return KubernetesRoutes{
 		logger: logger,
 		handler: handler,
 		controller: controller,
 		watchController: watchController,
-		authMiddleware: authMiddleware,
 	}
 }
 
 func (r KubernetesRoutes) Setup(){
-	r.logger.Info("Setting up Kubernetes routes")
+	r.logger.Info("Setting up Kubernetes routes (no authentication required)")
 	api := r.handler.Gin.Group("/api")
 	{
 		api.GET("/kubernetes/status", r.controller.GetStatus)
-		api.POST("/kubernetes/context", r.authMiddleware.Handler(), r.controller.SetContext)
-		api.PUT("/kubernetes/context", r.authMiddleware.Handler(), r.controller.SetContext)
-		api.GET("/kubernetes/context", r.authMiddleware.Handler(), r.controller.GetCurrentContext)
-		api.GET("/kubernetes/contexts", r.authMiddleware.Handler(), r.controller.GetContexts)
-		api.GET("/kubernetes/connection", r.authMiddleware.Handler(), r.controller.CheckConnection)
-		api.POST("/kubernetes/kubeconfig", r.authMiddleware.Handler(), r.controller.AddKubeConfig)
+		api.POST("/kubernetes/context", r.controller.SetContext)
+		api.PUT("/kubernetes/context", r.controller.SetContext)
+		api.GET("/kubernetes/context", r.controller.GetCurrentContext)
+		api.GET("/kubernetes/contexts", r.controller.GetContexts)
+		api.GET("/kubernetes/connection", r.controller.CheckConnection)
+		api.POST("/kubernetes/kubeconfig", r.controller.AddKubeConfig)
 		
-		api.GET("/contexts", r.authMiddleware.Handler(), r.controller.GetContexts)
-		api.GET("/contexts/current", r.authMiddleware.Handler(), r.controller.GetCurrentContext)
-		api.POST("/contexts/current", r.authMiddleware.Handler(), r.controller.SetContext)
-		api.POST("/contexts/add", r.authMiddleware.Handler(), r.controller.AddKubeConfig)
-		api.DELETE("/contexts", r.authMiddleware.Handler(), r.controller.RemoveContext)
+		api.GET("/contexts", r.controller.GetContexts)
+		api.GET("/contexts/current", r.controller.GetCurrentContext)
+		api.POST("/contexts/current", r.controller.SetContext)
+		api.POST("/contexts/add", r.controller.AddKubeConfig)
+		api.DELETE("/contexts", r.controller.RemoveContext)
 		
-		api.GET("/resources", r.authMiddleware.Handler(), r.controller.GetResources)
-		api.GET("/resource", r.authMiddleware.Handler(), r.controller.GetResource)
-		api.GET("/events", r.authMiddleware.Handler(), r.controller.GetEvents)
-		api.GET("/managed", r.authMiddleware.Handler(), r.controller.GetManagedResources)
-		api.GET("/watch", r.authMiddleware.Handler(), r.watchController.WatchResources)
+		api.GET("/resources", r.controller.GetResources)
+		api.GET("/resource", r.controller.GetResource)
+		api.GET("/events", r.controller.GetEvents)
+		api.GET("/managed", r.controller.GetManagedResources)
+		api.GET("/watch", r.watchController.WatchResources)
+		api.GET("/pods/logs", r.controller.GetPodLogs)
 	}
 }

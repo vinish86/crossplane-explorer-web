@@ -81,12 +81,21 @@ export const AppProvider = ({ children }) => {
         const isAuthError = errorMessage.includes('401') || 
                            errorMessage.includes('403') || 
                            errorMessage.includes('unauthorized') || 
-                           errorMessage.includes('forbidden');
+                           errorMessage.includes('forbidden') ||
+                           errorMessage.includes('404') ||
+                           errorMessage.includes('not found');
         
-        if (!isAuthError) {
-          setServerError('Unable to connect to the server. Please ensure the server is running and accessible.');
-        } else {
+        // In desktop mode (no auth), treat as authenticated with anonymous user
+        if (isAuthError) {
+          console.log('Desktop mode detected: Running without authentication');
+          setUser({ 
+            username: 'desktop-user', 
+            role: 'user',
+            email: 'desktop@local' 
+          });
           setServerError(null);
+        } else {
+          setServerError('Unable to connect to the server. Please ensure the server is running and accessible.');
         }
       } finally {
         setAuthChecked(true);

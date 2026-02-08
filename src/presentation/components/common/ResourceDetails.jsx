@@ -16,6 +16,7 @@ import { ResourceYAML } from './ResourceYAML.jsx';
 import { ResourceStatus } from './ResourceStatus.jsx';
 import { ResourceRelations } from './ResourceRelations.jsx';
 import { ResourceEvents } from './ResourceEvents.jsx';
+import { ResourceLogs } from './ResourceLogs.jsx';
 import { getBorderColor } from '../../utils/theme.js';
 
 export const ResourceDetails = ({ resource, onClose, onNavigate, onBack }) => {
@@ -166,6 +167,7 @@ export const ResourceDetails = ({ resource, onClose, onNavigate, onBack }) => {
                 resource={resource}
                 hasStatus={!!fullResource.status}
                 hasRelations={relatedResources.length > 0}
+                showLogs={resource.kind === 'Function' || resource.kind === 'Provider'}
                 isNamespaced={(() => {
                   const namespace = fullResource.metadata?.namespace || resource.namespace || fullResource.namespace;
                   if (namespace && namespace !== 'undefined' && namespace !== 'null') {
@@ -212,6 +214,10 @@ export const ResourceDetails = ({ resource, onClose, onNavigate, onBack }) => {
                   relatedResources={relatedResources} 
                   colorMode={colorMode} 
                 />
+              )}
+
+              {activeTab === 'logs' && (resource.kind === 'Function' || resource.kind === 'Provider') && (
+                <ResourceLogs resource={resource} />
               )}
             </Box>
           </Box>

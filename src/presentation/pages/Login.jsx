@@ -219,13 +219,12 @@ export const Login = () => {
             >
               <Box
                 as="img"
-                src="/images/crossview-logo.svg"
-                alt="Crossview Logo"
+                src="/images/crossplane-explorer-logo.png"
+                alt="Crossplane Explorer Logo"
                 w="100%"
                 h="100%"
                 objectFit="contain"
                 css={{
-                  filter: colorMode === 'dark' ? 'invert(1)' : 'none',
                   transition: 'transform 0.3s ease',
                   '&:hover': {
                     transform: 'scale(1.02)',
@@ -348,7 +347,7 @@ export const Login = () => {
                         type="text"
                         value={dbDatabase}
                         onChange={(e) => setDbDatabase(e.target.value)}
-                        placeholder="Database name (e.g., crossview)"
+                        placeholder="Database name (e.g., crossplane_db)"
                       />
                       <Input
                         type="text"

@@ -256,16 +256,9 @@ export const Sidebar = ({ onToggle, onResize }) => {
           <HStack justify={isCollapsed ? 'center' : 'space-between'} w="100%" spacing={2}>
             {!isCollapsed && (
               <HStack spacing={3} align="center" flex={1}>
-                <Image 
-                  src="/images/cross-view-logo-sidebar.svg" 
-                  alt="Crossview Logo" 
-                  h="32px"
-                  w="auto"
-                  _dark={{ filter: 'brightness(0) invert(1)' }}
-                />
                 <Text fontSize="xl" fontWeight="bold" color={getTextColor(colorMode, 'inverse')} _dark={{ color: getTextColor('dark', 'inverse') }}>
-                Crossview
-              </Text>
+                  Crossplane Explorer
+                </Text>
               </HStack>
             )}
             {!isCollapsed && !isInClusterMode && (
@@ -513,14 +506,14 @@ export const Sidebar = ({ onToggle, onResize }) => {
                 lineHeight="1.5"
                 textAlign="center"
               >
-                Open-source project maintained by{' '}
+                Inspired by{' '}
                 <Text as="span" fontWeight="semibold" color={getTextColor(colorMode, 'primary')} _dark={{ color: getTextColor('dark', 'primary') }}>
-                  Corpobit
+                  crossview
                 </Text>
                 </Text>
               <Box
                 as="a"
-                href="https://github.com/corpobit/crossview"
+                href="https://github.com/crossplane/crossplane"
                 target="_blank"
                 rel="noopener noreferrer"
                 display="flex"
@@ -553,7 +546,7 @@ export const Sidebar = ({ onToggle, onResize }) => {
             <VStack spacing={2} align="center">
               <Box
                 as="a"
-                href="https://github.com/corpobit/crossview"
+                href="https://github.com/crossplane/crossplane"
                 target="_blank"
                 rel="noopener noreferrer"
                 w="44px"

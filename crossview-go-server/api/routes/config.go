@@ -30,4 +30,3 @@ func (r ConfigRoutes) Setup() {
 		api.GET("/config/database", r.controller.GetDatabaseConfig)
 	}
 }
-

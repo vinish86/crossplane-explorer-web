@@ -69,6 +69,27 @@ func NewKubernetesService(logger lib.Logger, env lib.Env) KubernetesServiceInter
 		} else {
 			logger.Info("Kubernetes service initialized with service account (in-cluster mode)")
 		}
+		return service
+	}
+
+	// Desktop mode: Auto-detect kubeconfig and set current context
+	logger.Info("Desktop mode: Auto-detecting kubeconfig from ~/.kube/")
+	if err := service.loadKubeConfig(); err != nil {
+		logger.Warnf("Failed to load kubeconfig: %s (you can add kubeconfig files later)", err.Error())
+		return service
+	}
+
+	// Get current context from kubeconfig
+	if service.kubeConfig != nil && service.kubeConfig.CurrentContext != "" {
+		currentCtx := service.kubeConfig.CurrentContext
+		logger.Infof("Auto-detected current context: %s", currentCtx)
+		if err := service.SetContext(currentCtx); err != nil {
+			logger.Warnf("Failed to set current context %s: %s", currentCtx, err.Error())
+		} else {
+			logger.Infof("Successfully initialized with context: %s", currentCtx)
+		}
+	} else {
+		logger.Warn("No current context found in kubeconfig")
 	}
 
 	return service

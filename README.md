@@ -1,342 +1,257 @@
-<div align="center">
-  <img src="public/images/readme-logo.png" alt="Crossview Logo" width="200"/>
-  
-# Crossview - Crossplane Dashboard
-  
-  A modern React-based dashboard for managing and monitoring Crossplane resources in Kubernetes. Visualize, search, and manage your infrastructure-as-code with ease.
-<br><br>
+# Crossplane Explorer Web - Desktop Edition
 
-  <a href="https://join.slack.com/t/crossviewtalk/shared_invite/zt-3px5umxyo-G_tgt_3Eyt84nE1c1ykNTw">
-    <img src="https://img.shields.io/badge/Join%20Crossview%20on%20Slack-4A154B?style=for-the-badge&logo=slack&logoColor=white" alt="Join on Slack"/>
-  </a>
-  
-[![GitHub stars](https://img.shields.io/github/stars/corpobit/crossview?style=social)](https://github.com/corpobit/crossview)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-  [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/crossview)](https://artifacthub.io/packages/search?repo=crossview)
-</div>
+A desktop application for exploring and managing Crossplane resources in your Kubernetes clusters. This version runs as a standalone binary without requiring PostgreSQL or user authentication.
 
-![Crossview Dashboard](public/images/dashboard.png)
+> **Note**: This project is inspired by [crossview](https://github.com/corpobit/crossview), adapted for desktop use with simplified deployment and no authentication requirements.
 
-### Demo Video
+![Crossplane Explorer](./public/images/readme-logo.png)
 
-📹 [Watch Demo Video](https://github.com/corpobit/crossview/raw/main/public/images/demo-video.mov)
+## 🚀 Features
 
-## Features
+- **Single Binary**: No database or complex setup required
+- **Auto-detection**: Automatically detects kubeconfig files from `~/.kube/`
+- **Current Context**: Uses your current kubeconfig context by default
+- **Web Interface**: Access via browser at http://localhost:3001
+- **No Authentication**: Runs in single-user desktop mode
+- **Crossplane Resources**: View XRDs, Compositions, Claims, and Managed Resources
+- **Real-time Updates**: WebSocket-based resource updates
+- **Resource Visualization**: Interactive graphs and relationship views
 
-- **Real-Time Resource Watching**: Monitor any Kubernetes resource in real-time with event-driven updates using Kubernetes Informers
-- **Multi-Cluster Support**: Manage and switch between multiple Kubernetes contexts seamlessly
-- **Resource Visualization**: Browse and visualize Crossplane resources (providers, XRDs, compositions, claims, etc.)
-- **Resource Details**: View comprehensive resource information including status conditions, metadata, events, and relationships
-- **Modern UI**: Built with React and Chakra UI with dark mode support
-- **High Performance**: Backend built with Go and Gin framework for optimal performance
-- **WebSocket Support**: Real-time updates via WebSocket connections
-- **SSO Integration**: Support for OIDC and SAML authentication
+## 📋 Prerequisites
 
-## Getting Started
+- **Go**: 1.25.0 or higher
+- **Node.js**: 20.19.0 or higher
+- **npm**: 10.0.0 or higher
+- **kubectl**: Configured with at least one context
+- **Crossplane**: Installed in your Kubernetes cluster (optional, but required for full functionality)
 
-### Prerequisites
+## 🏃 Quick Start
 
-- Node.js 20+ (for frontend development)
-- Go 1.24+ (for backend server)
-- PostgreSQL database (port 8920 by default, or set via `DB_PORT` env var)
-- Kubernetes config file at `~/.kube/config` (or set `KUBECONFIG` env var)
-
-### Install Dependencies
+### Option 1: Using the build script (Recommended)
 
 ```bash
+chmod +x build.sh
+./build.sh
+./crossplane-explorer-web app:serve
+```
+
+### Option 2: Using Make
+
+```bash
+make build
+make run
+```
+
+### Option 3: Manual build
+
+```bash
+# Build frontend
 npm install
+npm run build
+
+# Build backend
+cd crossview-go-server
+go build -o ../crossplane-explorer-web main.go
+cd ..
+
+# Run
+./crossplane-explorer-web app:serve
 ```
 
-### Configuration
+## 📦 Building for Different Platforms
 
-Copy the example config file and update with your settings:
-
+### Linux
 ```bash
-cp config/config.yaml.example config/config.yaml
+make build-linux
+```
+This creates: `crossplane-explorer-web-linux-amd64`
+
+### macOS
+```bash
+make build-macos
+```
+This creates: 
+- `crossplane-explorer-web-darwin-amd64` (Intel)
+- `crossplane-explorer-web-darwin-arm64` (Apple Silicon)
+
+### Windows
+```bash
+make build-windows
+```
+This creates: `crossplane-explorer-web-windows-amd64.exe`
+
+### All Platforms
+```bash
+make build-all
 ```
 
-Edit `config/config.yaml` with your database credentials:
-- Database port: `8920` (or your port)
-- Database password: `password` (or your password)
+## 🎯 Usage
 
-Alternatively, use environment variables (they take precedence):
+1. **Start the application**:
+   ```bash
+   ./crossplane-explorer-web app:serve
+   ```
+
+2. **Open your browser**:
+   Navigate to http://localhost:3001
+
+3. **View your Crossplane resources**:
+   The application will automatically connect to your current Kubernetes context
+
+## ⚙️ Configuration
+
+### Port Configuration
+By default, the application runs on port 3001. You can change this by setting the `PORT` environment variable:
+
 ```bash
-export DB_HOST=localhost
-export DB_PORT=8920
-export DB_NAME=crossview
-export DB_USER=postgres
-export DB_PASSWORD=password
+PORT=8080 ./crossplane-explorer-web app:serve
 ```
 
-### Development
+### Kubeconfig Location
+The application automatically detects kubeconfig from:
+1. `$KUBECONFIG` environment variable
+2. `~/.kube/config` (default)
 
-**Run Frontend and Backend separately:**
+You can also:
+- Switch contexts through the web interface
+- Add new kubeconfig files via the UI
 
-Terminal 1 - Frontend:
+### Log Level
+Control logging verbosity:
 ```bash
-npm install
+LOG_LEVEL=debug ./crossplane-explorer-web app:serve
+```
+
+Available levels: `debug`, `info`, `warn`, `error`, `fatal`, `panic`
+
+## 🎨 Desktop Mode Features
+
+This desktop edition has the following differences from the server edition:
+
+| Feature | Server Edition | Desktop Edition |
+|---------|----------------|-----------------|
+| Database | PostgreSQL required | ❌ Not needed |
+| Authentication | User accounts & SSO | ✅ No auth - direct access |
+| Multi-user | ✅ Yes | ❌ Single user |
+| User Management | ✅ Admin panel | ❌ Not applicable |
+| Deployment | Docker/K8s | ✅ Single binary |
+| Kubeconfig | Manual upload | ✅ Auto-detected |
+
+## 🔧 Troubleshooting
+
+### No kubeconfig found
+```bash
+# Make sure you have a valid kubeconfig
+kubectl config view
+
+# Or set KUBECONFIG explicitly
+export KUBECONFIG=/path/to/your/kubeconfig
+./crossplane-explorer-web app:serve
+```
+
+### Context connection failed
+```bash
+# Check your current context
+kubectl config current-context
+
+# Test the connection
+kubectl get nodes
+
+# Switch context if needed
+kubectl config use-context <context-name>
+```
+
+### Port already in use
+```bash
+# Use a different port
+PORT=8080 ./crossplane-explorer-web app:serve
+```
+
+### Binary won't execute (macOS)
+```bash
+# If macOS blocks the binary, you may need to allow it
+xattr -d com.apple.quarantine ./crossplane-explorer-web
+```
+
+## 🛠 Development
+
+### Project Structure
+```
+.
+├── crossview-go-server/     # Go backend
+│   ├── api/                 # API controllers and routes
+│   ├── services/            # Kubernetes service layer
+│   ├── lib/                 # Core libraries
+│   └── main.go             # Entry point
+├── src/                     # React frontend
+├── dist/                    # Built frontend (generated)
+├── Makefile                 # Build automation
+├── build.sh                # Build script
+└── README.md               # This file
+```
+
+### Development Mode
+
+For active development, you can run frontend and backend separately:
+
+```bash
+# Terminal 1: Start frontend dev server
 npm run dev
-```
 
-Terminal 2 - Backend (Go server):
-```bash
+# Terminal 2: Start backend (will use dev frontend on port 5173)
 cd crossview-go-server
 go run main.go app:serve
 ```
 
-The app will be available at `http://localhost:5173` (frontend proxies `/api` requests to backend at `http://localhost:3001`)
-
-### Build
-
-Build for production:
-
+### Clean Build
 ```bash
-npm run build
+make clean
+make build
 ```
 
-This creates a `dist/` folder with the compiled frontend.
+## 📊 What Can You Do?
 
-### Production Mode
+- **Dashboard**: Overview of all Crossplane resources
+- **XRDs (Composite Resource Definitions)**: View and explore your XRDs
+- **Compositions**: Browse Compositions and their configurations
+- **Claims**: Monitor Composite Resource Claims
+- **Managed Resources**: View all managed infrastructure resources
+- **Resource Details**: Detailed YAML views and events
+- **Relationships**: Visualize resource relationships and dependencies
+- **Search**: Global search across all resources
+- **Real-time**: Live updates via WebSocket connections
 
-To run in production mode:
+## 🏗 Architecture Changes from Server Edition
 
-1. Build the frontend:
-```bash
-npm run build
-```
+This desktop edition includes the following modifications:
 
-2. Run the Go server (it will serve the frontend from the `dist/` folder):
-```bash
-cd crossview-go-server
-go run main.go app:serve
-```
+1. **Database Layer**: Replaced PostgreSQL with a no-op implementation
+2. **Authentication**: Removed all auth, SSO, and session management code
+3. **Routes**: All API routes are now publicly accessible (no middleware)
+4. **Auto-initialization**: Kubernetes service auto-detects and connects to current context on startup
+5. **Single Binary**: Frontend is embedded and served by the Go backend
+6. **Simplified Deployment**: No Docker, Kubernetes, or Helm charts needed
 
-The app will be available at `http://localhost:3001` (both frontend and API)
+## 📝 License
 
-## Backend API
+Apache-2.0
 
-The backend API is built with Go using the Gin framework and runs on port 3001. It provides the following endpoints:
+## 🤝 Contributing
 
-- `GET /api/health` - Health check and connection status
-- `GET /api/contexts` - List available Kubernetes contexts
-- `GET /api/contexts/current` - Get current Kubernetes context
-- `POST /api/contexts/current` - Set Kubernetes context
-- `GET /api/resources?apiVersion=&kind=&namespace=&context=` - List resources
-- `GET /api/resource?apiVersion=&kind=&name=&namespace=&context=` - Get single resource
-- `GET /api/events?kind=&name=&namespace=&context=` - Get resource events
-- `GET /api/managed?context=` - List managed resources
-- `GET /api/watch` - WebSocket endpoint for real-time resource watching
-- `POST /api/auth/login` - User login
-- `POST /api/auth/logout` - User logout
-- `GET /api/auth/check` - Check authentication status
+This is a desktop edition of Crossplane Explorer. For the full server edition with multi-user support, please see the main repository.
 
-The backend uses the Go Kubernetes client with Informers for efficient, event-driven resource monitoring:
+## 📚 Documentation
 
-**When running in a Kubernetes pod:**
-- Automatically uses service account token (no config file needed)
-- Accesses the same cluster the pod is running in
-- Uses `/var/run/secrets/kubernetes.io/serviceaccount/`
+For more information about Crossplane, visit:
+- [Crossplane Documentation](https://docs.crossplane.io/)
+- [Crossplane GitHub](https://github.com/crossplane/crossplane)
 
-**When running locally:**
-- `~/.kube/config` (default)
-- `KUBECONFIG` environment variable
+---
 
-See [Kubernetes Deployment Guide](docs/KUBERNETES_DEPLOYMENT.md) for deployment examples.
+**Note**: This is the desktop edition optimized for local development and testing. For production deployments with multi-user support, authentication, and database persistence, please use the server edition.
 
-## Helm Chart
+## 🌟 Screenshot
 
-Crossview can be deployed using Helm, which simplifies Kubernetes deployment and management.
+![Dashboard](./public/images/dashboard.png)
 
-### Add the Helm Repository
-
-```bash
-helm repo add crossview https://corpobit.github.io/crossview
-helm repo update
-```
-
-### Install with Helm
-
-```bash
-helm install crossview crossview/crossview \
-  --namespace crossview \
-  --create-namespace \
-  --set secrets.dbPassword=your-db-password \
-  --set secrets.sessionSecret=$(openssl rand -base64 32)
-```
-
-For more details, see:
-- [Helm Deployment Guide](docs/HELM_DEPLOYMENT.md) - Complete Helm deployment guide
-- [Helm Chart Reference](helm/crossview/README.md) - All available chart options
-
-## Docker
-
-### Build the Docker Image
-
-```bash
-docker build -t ghcr.io/corpobit/crossview:latest .
-```
-
-Images are automatically published to both GHCR (default) and Docker Hub (fallback) on each release.
-
-### Run with Environment Variables (Recommended)
-
-Environment variables take precedence over config files:
-
-```bash
-docker run -p 3001:3001 \
-  -e DB_HOST=host.docker.internal \
-  -e DB_PORT=8920 \
-  -e DB_NAME=crossview \
-  -e DB_USER=postgres \
-  -e DB_PASSWORD=password \
-  -e KUBECONFIG=/app/.kube/config \
-  -e SESSION_SECRET=your-secret-key-here \
-  -v ~/.kube/config:/app/.kube/config:ro \
-  ghcr.io/corpobit/crossview:latest
-```
-
-### Run with Config File
-
-Mount your config file as a volume:
-
-```bash
-docker run -p 3001:3001 \
-  -v $(pwd)/config/config.yaml:/app/config/config.yaml:ro \
-  -e KUBECONFIG=/app/.kube/config \
-  -v ~/.kube/config:/app/.kube/config:ro \
-  ghcr.io/corpobit/crossview:latest
-```
-
-### Run with Docker Compose
-
-Create a `docker-compose.yml`:
-
-```yaml
-services:
-  crossview:
-    build: .
-    ports:
-      - "3001:3001"
-    environment:
-      - DB_HOST=postgres
-      - DB_PORT=5432
-      - DB_NAME=crossview
-      - DB_USER=postgres
-      - DB_PASSWORD=password
-      - KUBECONFIG=/app/.kube/config
-      - SESSION_SECRET=your-secret-key-here
-    volumes:
-      - ./config/config.yaml:/app/config/config.yaml:ro
-      - ~/.kube/config:/app/.kube/config:ro
-    depends_on:
-      - postgres
-
-  postgres:
-    image: postgres:latest
-    environment:
-      - POSTGRES_DB=crossview
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=password
-    ports:
-      - "8920:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql
-
-volumes:
-  postgres_data:
-```
-
-Then run:
-```bash
-docker-compose up
-```
-
-### Configuration Priority
-
-The application loads configuration in this order (highest to lowest priority):
-1. **Environment variables** (e.g., `DB_HOST`, `DB_PORT`, `DB_PASSWORD`)
-2. **Config file** (`config/config.yaml` - mounted or included in image)
-3. **Default values** (fallback)
-
-### Required Environment Variables for Docker
-
-- `DB_HOST` - Database host (use `host.docker.internal` for local DB, or service name in Docker Compose)
-- `DB_PORT` - Database port (default: 5432)
-- `DB_NAME` - Database name
-- `DB_USER` - Database user
-- `DB_PASSWORD` - Database password
-- `KUBECONFIG` or `KUBE_CONFIG_PATH` - Path to Kubernetes config file inside container
-- `SESSION_SECRET` - Secret for session encryption (optional, has default)
-
-## Documentation
-
-### Getting Started
-- [Getting Started Guide](docs/GETTING_STARTED.md) - Quick start and first steps
-- [Features & Capabilities](docs/FEATURES.md) - What Crossview can do
-
-### Deployment
-- [Helm Deployment](docs/HELM_DEPLOYMENT.md) - Deploy using Helm (recommended)
-- [Kubernetes Deployment](docs/KUBERNETES_DEPLOYMENT.md) - Deploy using Kubernetes manifests
-- [Helm Chart Reference](helm/crossview/README.md) - Complete Helm chart options
-
-### Configuration
-- [Configuration Guide](docs/CONFIGURATION.md) - Configure Crossview for your environment
-- [SSO Setup](docs/SSO_SETUP.md) - Configure Single Sign-On (OIDC/SAML)
-- [SSO Protocols](docs/SSO_PROTOCOLS.md) - Understanding OIDC and SAML
-
-### Support
-- [Troubleshooting](docs/TROUBLESHOOTING.md) - Common issues and solutions
-- [Kubernetes Manifests](k8s/README.md) - Reference for Kubernetes manifests
-- [Keycloak Setup](keycloak/README.md) - Keycloak integration guide
-
-## Tech Stack
-
-### Frontend
-- **React** - UI library
-- **Vite** - Build tool and dev server
-- **Chakra UI** - Component library
-- **React Router** - Routing
-- **WebSocket** - Real-time updates
-
-### Backend
-- **Go** - Programming language
-- **Gin** - Web framework
-- **Kubernetes client-go** - Kubernetes API client
-- **Kubernetes Informers** - Event-driven resource watching
-- **PostgreSQL** - Database (via GORM)
-
-## Contributing
-
-Contributions are welcome! Here are some guidelines to help you get started:
-
-### Getting Started
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes
-4. Commit your changes (`git commit -m 'Add some amazing feature'`)
-5. Push to the branch (`git push origin feature/amazing-feature`)
-6. Open a Pull Request
-
-### Code Style
-- Follow the existing code style and architecture patterns
-- Keep functions focused and maintainable
-- Add comments for complex logic
-- Ensure your code passes linting (`npm run lint`)
-
-### Pull Requests
-- Keep PRs focused on a single feature or fix
-- Include a clear description of what the PR does
-- Test your changes before submitting
-- Make sure all existing tests pass
-
-### Reporting Issues
-- Use the GitHub issue tracker
-- Provide clear steps to reproduce bugs
-- Include relevant environment details (OS, Node version, etc.)
-
-### Questions?
-Feel free to open an issue for questions or discussions about the project.
-
-## License
-
-This project is open source and available under the [Apache License 2.0](LICENSE).
+*Dashboard showing Crossplane resource overview*

@@ -78,7 +78,7 @@ func NewEnv() Env {
 	
 	env.CORSOrigin = getEnvOrDefault("CORS_ORIGIN", 
 		getConfigValue("server.cors.origin", viper.GetString("CORS_ORIGIN"), 
-			"http://localhost:5173"))
+			"*"))
 	
 	return env
 }
