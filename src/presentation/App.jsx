@@ -7,7 +7,11 @@ import { Providers } from './pages/Providers.jsx';
 import { Functions } from './pages/Functions.jsx';
 import { Compositions } from './pages/Compositions.jsx';
 import { CompositeResourceDefinitions } from './pages/CompositeResourceDefinitions.jsx';
+import { EnvironmentConfigs } from './pages/EnvironmentConfigs.jsx';
 import { CompositeResources } from './pages/CompositeResources.jsx';
+import { CompositeResourceDetail } from './pages/CompositeResourceDetail.jsx';
+import { ResourceTree } from './pages/ResourceTree.jsx';
+import { DeploymentFlow } from './pages/DeploymentFlow.jsx';
 import { Claims } from './pages/Claims.jsx';
 import { Resources } from './pages/Resources.jsx';
 import { ResourceKind } from './pages/ResourceKind.jsx';
@@ -124,7 +128,11 @@ function App() {
                 <Route path="providers" element={<Providers />} />
                 <Route path="functions" element={<Functions />} />
                 <Route path="compositions" element={<Compositions />} />
+                <Route path="environment-configs" element={<EnvironmentConfigs />} />
                 <Route path="xrds" element={<CompositeResourceDefinitions />} />
+                <Route path="resource-tree" element={<DeploymentFlow />} />
+                {/* Redirect old deployment-flow URL to new resource-tree URL */}
+                <Route path="deployment-flow" element={<Navigate to="/resource-tree" replace />} />
                 <Route path="composite-resources" element={<CompositeResources />} />
                 <Route path="composite-resources/:kind" element={<CompositeResourceKind />} />
                 <Route path="claims" element={<Claims />} />

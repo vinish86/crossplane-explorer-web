@@ -30,11 +30,28 @@ export const Claims = () => {
   const continueTokensRef = useRef([null]);
   const tableContainerRef = useRef(null);
 
-  // Close resource detail when route changes
+  // Handle query parameters to auto-select resource and close on route changes
   useEffect(() => {
-    setSelectedResource(null);
-    setNavigationHistory([]);
-  }, [location.pathname]);
+    const searchParams = new URLSearchParams(location.search);
+    const name = searchParams.get('name');
+    const namespace = searchParams.get('namespace');
+    const kind = searchParams.get('kind');
+    const apiVersion = searchParams.get('apiVersion');
+    
+    if (name && namespace && kind) {
+      // Auto-select the resource from query params
+      setSelectedResource({
+        name,
+        namespace,
+        kind,
+        apiVersion: apiVersion || ''
+      });
+    } else {
+      // Close resource detail when route changes without params
+      setSelectedResource(null);
+      setNavigationHistory([]);
+    }
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (!selectedContext) {

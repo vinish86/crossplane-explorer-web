@@ -4,9 +4,9 @@ import {
   HStack,
   Text,
   Button,
-  Image,
 } from '@chakra-ui/react';
-import { FiChevronLeft, FiChevronRight, FiChevronDown, FiChevronUp, FiLayout, FiSettings, FiPackage, FiFileText, FiLayers, FiBox, FiBook, FiServer, FiUsers, FiSliders, FiGrid, FiDatabase, FiCode, FiGithub } from 'react-icons/fi';
+import { CrossplaneLogo } from '../common/CrossplaneLogo.jsx';
+import { FiChevronLeft, FiChevronRight, FiChevronDown, FiChevronUp, FiLayout, FiSettings, FiPackage, FiFileText, FiLayers, FiBox, FiBook, FiServer, FiUsers, FiSliders, FiGrid, FiDatabase, FiCode, FiGithub, FiGitBranch, FiTrello } from 'react-icons/fi';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAppContext } from '../../providers/AppProvider.jsx';
@@ -142,10 +142,13 @@ export const Sidebar = ({ onToggle, onResize }) => {
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: FiLayout, path: '/' },
     // Core Crossplane Resources (building blocks)
+    { id: 'environment-configs', label: 'Environment Configs', icon: FiTrello, path: '/environment-configs', tooltip: 'EnvironmentConfigs for patching composite resources' },
     { id: 'providers', label: 'Providers', icon: FiPackage, path: '/providers', tooltip: 'Crossplane providers that extend Kubernetes capabilities' },
     { id: 'functions', label: 'Functions', icon: FiCode, path: '/functions', tooltip: 'Crossplane Functions - composable building blocks for Compositions' },
     { id: 'xrds', label: 'XRDs', icon: FiBook, path: '/xrds', tooltip: 'Composite Resource Definitions - define custom resource types' },
     { id: 'compositions', label: 'Compositions', icon: FiLayers, path: '/compositions', tooltip: 'Templates that define how to compose resources' },
+    // Resource Tree - Claims -> XRs -> MRs hierarchy
+    { id: 'resource-tree', label: 'Resource Tree', icon: FiGitBranch, path: '/resource-tree', tooltip: 'Hierarchical view of Claims → Composite Resources → Managed Resources' },
     // Crossplane Instances (created resources)
     { 
       id: 'composite-resources', 
@@ -255,11 +258,28 @@ export const Sidebar = ({ onToggle, onResize }) => {
         >
           <HStack justify={isCollapsed ? 'center' : 'space-between'} w="100%" spacing={2}>
             {!isCollapsed && (
-              <HStack spacing={3} align="center" flex={1}>
-                <Text fontSize="xl" fontWeight="bold" color={getTextColor(colorMode, 'inverse')} _dark={{ color: getTextColor('dark', 'inverse') }}>
-                  Crossplane Explorer
+              <HStack spacing={0} align="center" flex={1}>
+                <CrossplaneLogo 
+                  size={40}
+                  color={colorMode === 'dark' ? '#FFFFFF' : '#000000'}
+                />
+                <Text 
+                  fontSize="2xl" 
+                  fontWeight="500"
+                  fontFamily="system-ui, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                  color={getTextColor(colorMode, 'inverse')} 
+                  _dark={{ color: getTextColor('dark', 'inverse') }}
+                  ml={-2}
+                >
+                  Explorer
                 </Text>
               </HStack>
+            )}
+            {isCollapsed && (
+              <CrossplaneLogo 
+                size={36}
+                color={colorMode === 'dark' ? '#FFFFFF' : '#000000'}
+              />
             )}
             {!isCollapsed && !isInClusterMode && (
               <Box

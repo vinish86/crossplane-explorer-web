@@ -33,9 +33,26 @@ export const Resources = () => {
   const isMountedRef = useRef(true);
 
   useEffect(() => {
-    setSelectedResource(null);
-    setNavigationHistory([]);
-  }, [location.pathname]);
+    const searchParams = new URLSearchParams(location.search);
+    const name = searchParams.get('name');
+    const kind = searchParams.get('kind');
+    const namespace = searchParams.get('namespace');
+    const apiVersion = searchParams.get('apiVersion');
+    
+    if (name && kind) {
+      // Auto-select the resource from query params
+      setSelectedResource({
+        name,
+        kind,
+        namespace: namespace || null,
+        apiVersion: apiVersion || ''
+      });
+    } else {
+      // Close resource detail when route changes without params
+      setSelectedResource(null);
+      setNavigationHistory([]);
+    }
+  }, [location.pathname, location.search]);
 
   const loadManagedResources = useCallback(async (forceRefresh = false) => {
     if (!selectedContext) {

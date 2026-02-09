@@ -29,11 +29,27 @@ export const CompositeResources = () => {
   const continueTokensRef = useRef([null]);
   const tableContainerRef = useRef(null);
 
-  // Close resource detail when route changes
+  // Handle query parameters to auto-select resource and close on route changes
   useEffect(() => {
-    setSelectedResource(null);
-    setNavigationHistory([]);
-  }, [location.pathname]);
+    const searchParams = new URLSearchParams(location.search);
+    const name = searchParams.get('name');
+    const kind = searchParams.get('kind');
+    const apiVersion = searchParams.get('apiVersion');
+    
+    if (name && kind) {
+      // Auto-select the resource from query params
+      setSelectedResource({
+        name,
+        kind,
+        apiVersion: apiVersion || '',
+        namespace: null
+      });
+    } else {
+      // Close resource detail when route changes without params
+      setSelectedResource(null);
+      setNavigationHistory([]);
+    }
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     if (!selectedContext) {
